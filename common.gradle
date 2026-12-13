@@ -1,0 +1,92 @@
+apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
+
+def lang = project.parent.name
+def extDirName = project.name
+def extPkgSuffix = "${lang}.${extDirName}"
+def extNsfw = project.ext.has("isNsfw") && project.ext.get("isNsfw") ? 1 : 0
+def customManifest = file("src/main/AndroidManifest.xml")
+def manifestFile = customManifest.exists() ? customManifest : rootProject.file("core/src/main/AndroidManifest.xml")
+
+android {
+    namespace = "eu.kanade.tachiyomi.extension"
+    compileSdk = 34
+
+    sourceSets {
+        main {
+            manifest.srcFile manifestFile
+            java.srcDirs = ['src/main/java', 'src/main/kotlin']
+            res.srcDirs = ['src/main/res', "$rootDir/core/src/main/res"]
+        }
+        test {
+            java.srcDirs = ['src/test/java', 'src/test/kotlin']
+        }
+    }
+
+    defaultConfig {
+        applicationId = "eu.kanade.tachiyomi.extension.${extPkgSuffix}"
+        minSdk = 21
+        targetSdk = 34
+        versionCode = extVersionCode
+        versionName = "1.4.${extVersionCode}"
+
+        manifestPlaceholders = [
+            appName : "Tachiyomi: ${extName}",
+            extClass: extClass,
+            nsfw    : extNsfw,
+        ]
+    }
+
+    base {
+        archivesName = "tachiyomi-${extPkgSuffix}-v${defaultConfig.versionName}"
+    }
+
+    signingConfigs {
+        if (System.getenv("SIGNING_KEYSTORE_PATH")) {
+            release {
+                storeFile file(System.getenv("SIGNING_KEYSTORE_PATH"))
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("SIGNING_KEYSTORE_PATH")
+                ? signingConfigs.release
+                : signingConfigs.debug
+        }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+}
+
+dependencies {
+    compileOnly("com.github.tachiyomiorg:extensions-lib:1.4.4")
+    compileOnly("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22")
+    compileOnly("com.squareup.okhttp3:okhttp:5.0.0-alpha.11")
+    compileOnly("io.reactivex:rxjava:1.3.8")
+    compileOnly("org.jsoup:jsoup:1.16.1")
+    compileOnly("com.github.inorichi.injekt:injekt-core:65b0440")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.jsoup:jsoup:1.16.1")
+}
