@@ -78,13 +78,20 @@ android {
     }
 }
 
+configurations.all {
+    resolutionStrategy.dependencySubstitution {
+        substitute(module("com.github.inorichi.injekt:injekt-core"))
+            .using(module("com.github.null2264.injekt:injekt-core:4135455a2a"))
+    }
+}
+
 dependencies {
     compileOnly("com.github.tachiyomiorg:extensions-lib:1.4.4")
     compileOnly("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22")
     compileOnly("com.squareup.okhttp3:okhttp:5.0.0-alpha.11")
     compileOnly("io.reactivex:rxjava:1.3.8")
     compileOnly("org.jsoup:jsoup:1.16.1")
-    compileOnly("com.github.inorichi.injekt:injekt-core:65b0440")
+    compileOnly("com.github.null2264.injekt:injekt-core:4135455a2a")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jsoup:jsoup:1.16.1")
