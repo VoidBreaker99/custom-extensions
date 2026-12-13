@@ -55,9 +55,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            signingConfig System.getenv("SIGNING_KEYSTORE_PATH")
-                ? signingConfigs.release
-                : signingConfigs.debug
+            signingConfig = System.getenv("SIGNING_KEYSTORE_PATH") ? signingConfigs.release : signingConfigs.debug
         }
     }
 

@@ -44,14 +44,14 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: gradle testDebugUnitTest
+        run: gradle testDebugUnitTest --stacktrace
 
       - name: Build all extension APKs
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: gradle assembleRelease
+        run: gradle assembleRelease --stacktrace
 
       - name: Generate Aniyomi extension repository
         run: python3 scripts/build_repo.py

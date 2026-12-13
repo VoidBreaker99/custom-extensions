@@ -25,7 +25,8 @@ class Source01 : HttpSource() {
 
     override val supportsLatest = true
 
-    override val client: OkHttpClient = network.cloudflareClient
+    override val client: OkHttpClient
+        get() = network.cloudflareClient
 
     @Volatile
     private var nextSearchPageUrl: String? = null
