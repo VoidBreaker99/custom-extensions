@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aniyomi Custom Extensions Repo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    code { background: #f2f2f2; padding: 0.2rem 0.4rem; border-radius: 4px; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <h1>Aniyomi Custom Extensions Repository</h1>
+  <p>Add this URL in Aniyomi under <strong>More → Settings → Browse → Extension repos</strong>:</p>
+  <p><code id="repo-url">index.min.json</code></p>
+  <h2>Available Extensions (1)</h2>
+  <ul>
+    <li><strong>SB Gallery</strong> (v1.4.1) — <a href="apk/tachiyomi-en.source01-v1.4.1.apk">Download APK</a></li>
+  </ul>
+  <script>
+    const base = window.location.href.replace(/index\.html$/, '').replace(/\/$/, '');
+    document.getElementById('repo-url').textContent = base + '/index.min.json';
+  </script>
+</body>
+</html>
