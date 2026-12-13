@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
+import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,6 +22,44 @@ def generate_source_id(name: str, lang: str, version_id: int = 1) -> int:
     key = f"{name.lower()}/{lang}/{version_id}"
     digest = hashlib.md5(key.encode("utf-8")).digest()
     return int.from_bytes(digest[:8], "big") & 0x7FFFFFFFFFFFFFFF
+
+
+def extract_apk_sha256_fingerprint(apk_path: Path) -> str:
+    """Extracts the lowercase 64-char SHA-256 digest of the APK signing certificate."""
+    android_home = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+    apksigner_candidates: list[Path] = []
+    if android_home:
+        build_tools = Path(android_home) / "build-tools"
+        if build_tools.is_dir():
+            for bt_dir in sorted(build_tools.iterdir(), reverse=True):
+                apksigner_candidates.append(bt_dir / "apksigner")
+                apksigner_candidates.append(bt_dir / "apksigner.bat")
+
+    for apksigner in apksigner_candidates:
+        if apksigner.is_file():
+            proc = subprocess.run(
+                [str(apksigner), "verify", "--print-certs", str(apk_path)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            combined = f"{proc.stdout}\n{proc.stderr}"
+            match = re.search(r"SHA-256 digest:\s*([0-9a-fA-F]{64})", combined)
+            if match:
+                return match.group(1).lower()
+
+    proc = subprocess.run(
+        ["keytool", "-printcert", "-jarfile", str(apk_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    combined = f"{proc.stdout}\n{proc.stderr}"
+    match = re.search(r"SHA256:\s*([0-9A-Fa-f:]+)", combined)
+    if match:
+        return match.group(1).replace(":", "").lower()
+
+    raise RuntimeError(f"Could not extract SHA-256 signing fingerprint from {apk_path}: {combined}")
 
 
 def parse_build_gradle(gradle_file: Path) -> tuple[str, int, int]:
@@ -67,6 +107,7 @@ def build_repo(require_apks: bool = True) -> list[dict]:
     icon_out_dir.mkdir(parents=True, exist_ok=True)
 
     entries: list[dict] = []
+    signing_fingerprint = "0" * 64
 
     if not SOURCES_DIR.is_dir():
         raise FileNotFoundError(f"Missing sources directory: {SOURCES_DIR}")
@@ -88,7 +129,10 @@ def build_repo(require_apks: bool = True) -> list[dict]:
 
             if require_apks:
                 built_apk = find_release_apk(ext_dir)
-                shutil.copy2(built_apk, apk_out_dir / apk_filename)
+                target_apk = apk_out_dir / apk_filename
+                shutil.copy2(built_apk, target_apk)
+                if signing_fingerprint == "0" * 64:
+                    signing_fingerprint = extract_apk_sha256_fingerprint(target_apk)
 
             icon_src = find_icon(ext_dir)
             shutil.copy2(icon_src, icon_out_dir / f"{pkg}.png")
@@ -128,6 +172,18 @@ def build_repo(require_apks: bool = True) -> list[dict]:
     )
     (REPO_DIR / "index.json").write_text(
         json.dumps(entries, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    repo_meta = {
+        "meta": {
+            "name": "Custom Extensions",
+            "shortName": "Custom",
+            "website": "https://github.com/VoidBreaker99/custom-extensions",
+            "signingKeyFingerprint": signing_fingerprint,
+        }
+    }
+    (REPO_DIR / "repo.json").write_text(
+        json.dumps(repo_meta, indent=2, ensure_ascii=False),
         encoding="utf-8",
     )
 
