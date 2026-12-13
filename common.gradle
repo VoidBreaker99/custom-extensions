@@ -7,6 +7,7 @@ def extPkgSuffix = "${lang}.${extDirName}"
 def extNsfw = project.ext.has("isNsfw") && project.ext.get("isNsfw") ? 1 : 0
 def customManifest = file("src/main/AndroidManifest.xml")
 def manifestFile = customManifest.exists() ? customManifest : rootProject.file("core/src/main/AndroidManifest.xml")
+def hasCustomIcon = file("src/main/res/mipmap-xxhdpi/ic_launcher.png").exists()
 
 android {
     namespace = "eu.kanade.tachiyomi.extension"
@@ -16,7 +17,7 @@ android {
         main {
             manifest.srcFile manifestFile
             java.srcDirs = ['src/main/java', 'src/main/kotlin']
-            res.srcDirs = ['src/main/res', "$rootDir/core/src/main/res"]
+            res.srcDirs = hasCustomIcon ? ['src/main/res'] : ['src/main/res', "$rootDir/core/src/main/res"]
         }
         test {
             java.srcDirs = ['src/test/java', 'src/test/kotlin']
