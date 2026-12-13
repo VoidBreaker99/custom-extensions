@@ -93,6 +93,7 @@ dependencies {
     compileOnly("org.jsoup:jsoup:1.16.1")
     compileOnly("com.github.null2264.injekt:injekt-core:4135455a2a")
 
+    testImplementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.22")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.jsoup:jsoup:1.16.1")
 }
