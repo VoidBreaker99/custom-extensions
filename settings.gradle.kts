@@ -17,8 +17,10 @@ dependencyResolutionManagement {
 
 rootProject.name = "aniyomi-custom-extensions"
 
-File(rootDir, "sources").listFiles()?.filter { it.isDirectory }?.forEach { langDir ->
-    langDir.listFiles()?.filter { it.isDirectory }?.forEach { extDir ->
-        include(":sources:${langDir.name}:${extDir.name}")
+listOf("sources", "anime-sources").forEach { rootFolder ->
+    File(rootDir, rootFolder).listFiles()?.filter { it.isDirectory }?.forEach { langDir ->
+        langDir.listFiles()?.filter { it.isDirectory }?.forEach { extDir ->
+            include(":$rootFolder:${langDir.name}:${extDir.name}")
+        }
     }
 }

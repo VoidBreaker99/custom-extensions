@@ -1,0 +1,8 @@
+ext {
+    extName = 'FSV Video'
+    extClass = '.Video01'
+    extVersionCode = 1
+    isNsfw = true
+}
+
+apply from: "$rootDir/common-anime.gradle"
